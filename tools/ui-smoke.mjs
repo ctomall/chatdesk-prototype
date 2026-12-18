@@ -160,7 +160,9 @@ async function main() {
       throw new Error('Timed out waiting for ' + label);
     };
     const settleToast = async () => {
-      try { await waitFor(`!document.querySelector('#toast') || !document.querySelector('#toast').classList.contains('show')`, 'toast to disappear', 3600); }
+      try {
+        await waitFor(`(() => { const el = document.querySelector('#toast'); if (!el) return true; return !el.classList.contains('show') && Number(getComputedStyle(el).opacity) < 0.02; })()`, 'toast to disappear', 3900);
+      }
       catch (e) { /* a toast can still fade in normal use; screenshots prefer it gone */ }
     };
 
@@ -173,6 +175,34 @@ async function main() {
     assert(widthInfo.app <= 390.5 && widthInfo.doc <= 390, 'app does not overflow viewport horizontally');
     assert(widthInfo.tabs === 4, 'four bottom tabs');
     await cdp.screenshot('01-chats.png');
+
+    console.log('\n[ui-smoke] Global interaction effects');
+    const fxProbe = await cdp.eval(`(() => {
+      const el = document.querySelector('.chat-row[data-id="nora"]');
+      const r = el.getBoundingClientRect();
+      el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'touch', isPrimary: true, button: 0, clientX: r.left + 24, clientY: r.top + 24 }));
+      const ripple = el.querySelector('.fx-ripple');
+      return {
+        reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+        host: el.classList.contains('fx-ripple-host'),
+        ripples: el.querySelectorAll('.fx-ripple').length,
+        rippleSize: ripple ? ripple.offsetWidth : 0,
+        motionFast: getComputedStyle(document.documentElement).getPropertyValue('--motion-fast').trim()
+      };
+    })()`);
+    console.log('  ripple probe', JSON.stringify(fxProbe));
+    assert(fxProbe.reduced === false, 'normal motion mode is active');
+    assert(fxProbe.host && fxProbe.ripples === 1 && fxProbe.rippleSize > 100, 'pointerdown creates a ripple on a list row');
+    assert(fxProbe.motionFast === '150ms', 'shared motion token is available');
+    const fxCss = await cdp.eval(`(() => {
+      const sheet = Array.from(document.styleSheets).find((s) => (s.href || '').includes('styles.css'));
+      const hover = Array.from(sheet.cssRules).find((r) => r.media && r.media.mediaText.includes('hover'));
+      return { hoverRules: hover ? hover.cssRules.length : 0, rowTransition: getComputedStyle(document.querySelector('.chat-row')).transitionProperty };
+    })()`);
+    assert(fxCss.hoverRules > 20, 'pointer hover effect rules were parsed');
+    assert(fxCss.rowTransition.includes('transform'), 'row press transition is active');
+    await sleep(720);
+    assert((await cdp.eval(`document.querySelectorAll('.chat-row[data-id="nora"] .fx-ripple').length`)) === 0, 'ripple is removed after its animation');
 
     console.log('\n[ui-smoke] Search');
     await cdp.eval(`(() => { const el = document.querySelector('#chatSearch'); el.value = 'Nora'; el.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
@@ -298,7 +328,7 @@ async function main() {
     assert((await textOf('h1.page-title')) === '在线更新', 'update page opened');
     await waitFor(`document.querySelector('#updateBody .status-title')?.textContent.includes('发现新版本')`, 'mock update available', 5000);
     await cdp.screenshot('08-update-available.png');
-    assert((await textOf('#updateBody .status-title')).includes('1.0.1'), 'latest mock version shown');
+    assert((await textOf('#updateBody .status-title')).includes('1.0.2'), 'latest mock version shown');
     await click('[data-action="download-update"]');
     await waitFor(`document.querySelector('#updateBody .status-title')?.textContent.includes('正在下载')`, 'downloading state');
     await sleep(540);
@@ -354,6 +384,7 @@ async function main() {
     await sleep(200);
     assert(await exists('.theme-option'), 'chat settings page shows theme options');
     await click('[data-action="set-theme"][data-value="dark"]');
+    assert((await cdp.eval(`document.querySelectorAll('#app > .fx-theme-sweep').length`)) === 1, 'theme change plays a radial light sweep');
     await sleep(300);
     assert((await cdp.eval(`document.documentElement.dataset.theme`)) === 'dark', 'dark theme applied');
     await settleToast();
@@ -403,6 +434,19 @@ async function main() {
     console.log('  narrow layout', JSON.stringify(narrow));
     assert(narrow.innerWidth === 320 && narrow.doc <= 320, '320px viewport has no horizontal overflow');
     assert(narrow.tabs === 4 && narrow.title === 'ChatDesk', 'narrow viewport keeps all four tabs');
+    await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    await sleep(140);
+    assert(await cdp.eval(`matchMedia('(prefers-reduced-motion: reduce)').matches`), 'reduced-motion can be emulated');
+    const reducedRipples = await cdp.eval(`(() => {
+      const el = document.querySelector('.chat-row[data-id="nora"]');
+      const r = el.getBoundingClientRect();
+      el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', isPrimary: true, button: 0, clientX: r.left + 12, clientY: r.top + 12 }));
+      return el.querySelectorAll('.fx-ripple').length;
+    })()`);
+    assert(reducedRipples === 0, 'reduced-motion mode skips ripple creation');
+    await cdp.send('Emulation.setEmulatedMedia', { features: [] });
+    await sleep(130);
+    assert((await cdp.eval(`matchMedia('(prefers-reduced-motion: reduce)').matches`)) === false, 'normal motion mode restored');
 
     const finalErrors = cdp.errors.filter((e) => !e.includes('favicon'));
     if (finalErrors.length) {

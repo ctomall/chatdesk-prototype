@@ -12,8 +12,8 @@
 
 ## 直接下载
 
-- **想体验在线升级**：先安装 [v1.0.0 APK](https://github.com/ctomall/chatdesk-prototype/releases/download/v1.0.0/chatdesk-prototype-v1.0.0.apk)。打开应用 → **工具 → 在线更新 → 检查更新 → 一键升级**。仓库最新 Release 是 v1.0.1，v1.0.0 会发现它并完成升级。
-- **直接使用最新版**：[v1.0.1 APK](https://github.com/ctomall/chatdesk-prototype/releases/latest/download/chatdesk-prototype-v1.0.1.apk) · [全部 Releases](https://github.com/ctomall/chatdesk-prototype/releases)
+- **想体验在线升级**：先安装 [v1.0.0 APK](https://github.com/ctomall/chatdesk-prototype/releases/download/v1.0.0/chatdesk-prototype-v1.0.0.apk)。打开应用 → **工具 → 在线更新 → 检查更新 → 一键升级**。仓库最新 Release 是 v1.0.2，v1.0.0 会发现它并完成升级。
+- **直接使用最新版**：[v1.0.2 APK](https://github.com/ctomall/chatdesk-prototype/releases/latest/download/chatdesk-prototype-v1.0.2.apk) · [全部 Releases](https://github.com/ctomall/chatdesk-prototype/releases)
 
 要求 Android 8.0 及以上（minSdk 26，targetSdk 34）。首次侧载时，系统可能会要求允许当前来源安装未知应用。
 
@@ -21,11 +21,11 @@
 
 ## 升级演示怎么走
 
-1. 安装 v1.0.0（不要先装 v1.0.1）。
+1. 安装 v1.0.0（不要先装最新版）。
 2. 打开 **ChatDesk 原型**。应用启动后会静默检查 GitHub Release，工具 Tab 上会出现小绿点。
-3. 进入 **工具 → 在线更新**（设置 → 在线更新也可以）。页面会显示 **发现新版本 v1.0.1**、更新说明和“一键升级”。
+3. 进入 **工具 → 在线更新**（设置 → 在线更新也可以）。页面会显示 **发现新版本 v1.0.2**、更新说明和“一键升级”。
 4. 点 **一键升级**，看到下载进度和校验步骤。下载完成后应用会先请求“安装未知应用”权限；按引导授权并返回，应用自动打开系统安装器。
-5. 在系统安装器里确认安装。重新打开应用后，更新页的当前版本会变成 **v1.0.1**，再次检查显示已是最新版本。
+5. 在系统安装器里确认安装。重新打开应用后，更新页的当前版本会变成 **v1.0.2**，再次检查显示已是最新版本。
 
 升级地址：`https://api.github.com/repos/ctomall/chatdesk-prototype/releases/latest`。仓库必须是公开的，否则未登录的 APK 读不到 Release。
 
@@ -41,6 +41,7 @@
 | 工具 | 7 天效果卡片、目录浏览、问候消息/离开消息开关与文案、快速回复增删、推广/活动/列表说明页 |
 | 设置与资料 | 商家资料页、业务账户与安全提示、聊天锁定、主题（浅色/深色/跟随系统）、通知与隐私开关、设备/存储/社交等演示页 |
 | 在线更新 | 启动静默检查、手动检查、发现新版本、下载进度、取消下载、校验、安装权限引导、系统安装器、失败重试与状态说明 |
+| 全局交互动效 | 全组件点击涟漪、按压回弹、输入聚焦、开关拉伸回弹、悬停抬升与主按钮扫光、消息/回执/徽标入场、下载进度流光、主题光波；`prefers-reduced-motion` 下自动降级 |
 
 所有业务数据在 `localStorage` 中，可以随时在 **关于原型 → 清除演示数据并重置** 中恢复初始状态。原型的“相机、文档、投票、真实通话、广告、云端备份”等按钮都有明确占位提示，不会假装已实现。
 
@@ -161,4 +162,3 @@ tag 触发 `.github/workflows/release.yml`：校验 tag 与 `VERSION_NAME` 一�
 ## License
 
 [MIT](LICENSE) · 这是独立原创原型；参考截图中的商标、品牌与真实账号信息不属于本项目。
-

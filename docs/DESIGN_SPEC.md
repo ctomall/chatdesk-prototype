@@ -22,7 +22,7 @@
 | 字体 | `--font`；页面标题 30px/760；分区标题 19px/680；行标题 16px/590；辅助 13.5px；时间 11.5px | Android 中文与浏览器都走系统无衬线字体，不加载网络字体 |
 | 间距 | 页面边距 16–20px；列表行最小高度 72px（通话行 86px）；4/8 基数扩展 | 文字过长使用省略号，不挤压右侧时间列 |
 | 触控 | 所有图标按钮 ≥ 44px 视觉盒；开关 46×28；列表整行可点 | 整行按钮化，避免小热区 |
-| 动效 | 页面进入 220ms；菜单 180ms；底部面板 260ms；开关 160ms | `prefers-reduced-motion` 下关闭动画 |
+| 动效 | `--motion-fast/base/slow` + standard/spring/decel 曲线；页面进入 220ms；底部面板 260ms；涟漪 560ms；主题光波 620ms | `prefers-reduced-motion` 下关闭或即时化；所有点击反馈至少保留颜色/形态变化 |
 | 主题 | `data-theme="light" | "dark"`，设置值 `light/dark/system` | 主题切换同时更新 Android 状态栏/导航栏明暗图标 |
 
 > 截图只用于反推结构与语义，不直接从中取色或把像素当 dp；实现以 `styles.css` 的变量为准。
@@ -97,11 +97,47 @@
 - 更新页：无版本 / 断网 / 下载失败 / 校验失败 / 权限被拒 / 安装被取消，都有说明与下一步操作。
 - 重新打开应用后，会话、未读、近况、主题设置保留；更新缓存丢失后可重新下载。
 
-## 5. 治理
+## 5. 全局交互动效层（v1.0.2）
+
+### 5.1 动效变量
+
+| 变量 | 值 | 用途 |
+| --- | --- | --- |
+| `--motion-instant / fast / base / slow` | 90ms / 150ms / 230ms / 360ms | 统一所有组件时长，不允许页面零散写毫秒数 |
+| `--ease-standard` | `cubic-bezier(.2,.75,.25,1)` | 颜色、背景、焦点、布局状态 |
+| `--ease-spring` | `cubic-bezier(.34,1.45,.64,1)` | 开关滑块、按钮按压回弹、消息/徽标入场 |
+| `--ease-decel` | `cubic-bezier(.16,1,.3,1)` | 底部面板、菜单、涟漪、主题光波 |
+| `--fx-ripple-alpha` | 浅色 .17 / 深色 .22 | 用 `currentColor` 生成自适应涟漪，主按钮上是浅色、浅底上是深色 |
+| `--fx-glow` / `--fx-shadow-soft` | 品牌色 / 中性色阴影 | 悬停抬升与聚焦卡片，不改变布局 |
+| `--fx-sheen` | 浅底白 / 深底半透白 | 主按钮悬停时 550ms 的斜向扫光 |
+
+### 5.2 覆盖组件与行为
+
+- **点击涟漪**：`pointerdown` 委托到 `.fx-ripple-host` 列表（按钮、导航胶囊、列表行、设置行、资料行、菜单项、卡片、附件/相册入口、开关外不适用）。JS 在按下点生成 `span.fx-ripple`，尺寸按宿主长边 2.05 倍，动画结束/720ms 后自动移除。宿主临时加 `.fx-ripple-host` 以裁剪圆角外溢；不改变布局。
+- **按压回弹**：`.btn` `.icon-btn` `.fab` `.list-row` `.settings-row` `.contact-row` `.menu-item` `.theme-option` `.photo-choice` `.swatch` `.dialer-key` 等在 `:active` 缩到 0.9–0.992 并回弹；文字按钮、弹窗操作、附件入口一并覆盖。
+- **输入反馈**：搜索框聚焦时背景变亮、放大镜旋转 3°；消息输入框聚焦出现 3px `accent-soft` 光晕；输入光标使用 accent 色；所有文本框有统一过渡。
+- **开关**：按下时滑块横向拉伸（22→27px），松开后按 spring 曲线回位；`aria-checked` 仍为唯一状态语义。
+- **导航与菜单**：底部导航选中胶囊保留底色+加粗；悬停时胶囊变亮；菜单项、设置行、联系人行的箭头/线性图标在指针设备上平移或变色。
+- **消息反馈**：消息行进场的轻微向上缩放（240ms）；已读勾在状态刷新时做一次 300ms 弹跳；未读徽标/导航徽标以 spring 入场。
+- **卡片与入口**：近况卡片悬停上浮 4px、背景图缓慢放大；升级横幅/工具更新卡/主题选项上浮并显示品牌光晕；相册/目录缩略图缓慢放大。
+- **主按钮扫光**：仅 `(hover:hover) and (pointer:fine)` 设备且未要求减少动态效果时播放；点击/触屏保留涟漪与按压回弹。
+- **通话**：呼叫中头像带有 `.is-ringing` 类，周边呈现 1.7s 的柔光环脉冲；接通后重新渲染时移除该类，脉冲停止。
+- **更新进度**：下载/校验进度条的浅色流光使用稳定的 DOM；节流更新只改宽度/数字，不重建卡片，避免闪烁；`prefers-reduced-motion` 时流光停止。
+- **主题切换**：点击处的径向光波 620ms 淡出；指针/触摸切换时取 `clientX/clientY` 作为光波圆心，程序触发时落在屏幕中心。
+- **Toast/浮层**：Toast 从下方 16px + 0.95 缩放入场（spring）；底部面板/对话框遮罩增加 1px 轻量背景模糊，菜单遮罩保持清晰；转场仍保留原 `menuIn/sheetIn/dialogIn`。
+
+### 5.3 降级与性能约束
+
+- `prefers-reduced-motion: reduce` 时：JS **不生成**涟漪与主题光波；CSS 将动画/过渡压到 0.001ms；悬停位移/扫光不生效；`:focus-visible` 外框与状态颜色仍然存在。
+- 涟漪不创建固定层/Canvas；动画只改 `transform` 与 `opacity`，不触发布局。事件监听使用 `passive: true` 且只在 `pointerdown` 时查最近宿主。
+- 新动画的宿主必须在 `overflow:hidden` 后仍能显示子元素（已避开带外置徽标的 `.tab-item`，改挂到 `.nav-pill` 上）。
+- 所有效果均不改变原有 `data-action` 语义、键盘焦点路径、TalkBack/ARIA 状态或业务状态写入。
+- 回归验证：`tools/ui-smoke.mjs` 检查涟漪生成/清理、主题光波存在、`--motion-fast` token、减少动态效果跳过涟漪、恢复默认模式；并再次验证 390/320 无横向溢出和完整交互。
+
+## 6. 治理
 
 - 变量以 `styles.css` 的 `:root` 与 `html[data-theme="dark"]` 为唯一来源；新增颜色先加语义变量，不写散落 hex。
 - 组件的可复用类：`.list-row`、`.settings-row`、`.contact-row`、`.menu-card`、`.sheet`、`.dialog`、`.switch`、`.btn`、`.chip`、`.avatar`。
 - 每个新页面必须写明：入口、主任务、信息区顺序、状态列表、空/错/断网、返回行为、可访问名称。
 - 发布前自动/人工检查：`node --check app.js`、`node tools/build.mjs`、`node tools/ui-smoke.mjs`、Release 的 `update.json` SHA-256 与 `apksigner verify`。
 - 版本变更同时更新 `release-notes/vX.Y.Z.md` 与 `docs/QA.md` 的验证记录；API 或签名策略变化需在设计说明中留痕。
-

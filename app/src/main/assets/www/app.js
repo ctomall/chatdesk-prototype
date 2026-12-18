@@ -190,12 +190,12 @@
     let progressTimer = null;
     let stageTimer = null;
     const mockLatest = () => ({
-      tagName: 'v1.0.1', versionName: '1.0.1', versionCode: 1000001,
+      tagName: 'v1.0.2', versionName: '1.0.2', versionCode: 1000002,
       notes: '• 更新中心状态更清晰\n• 优化安装权限引导\n• 修复若干体验问题\n\n这是浏览器预览使用的模拟更新数据。',
-      apkUrl: 'https://github.com/ctomall/chatdesk-prototype/releases/download/v1.0.1/chatdesk-prototype-v1.0.1.apk',
-      apkFileName: 'chatdesk-prototype-v1.0.1.apk',
+      apkUrl: 'https://github.com/ctomall/chatdesk-prototype/releases/download/v1.0.2/chatdesk-prototype-v1.0.2.apk',
+      apkFileName: 'chatdesk-prototype-v1.0.2.apk',
       sha256: '0000000000000000000000000000000000000000000000000000000000000000',
-      sizeBytes: 1680000, htmlUrl: 'https://github.com/ctomall/chatdesk-prototype/releases/tag/v1.0.1',
+      sizeBytes: 1680000, htmlUrl: 'https://github.com/ctomall/chatdesk-prototype/releases/tag/v1.0.2',
       publishedAt: '2026-12-18T02:00:00Z'
     });
     const emit = () => {
@@ -1347,8 +1347,27 @@
   function refreshUpdateUI() {
     const snap = runtime.update;
     const body = $('#updateBody');
-    if (body) body.innerHTML = updateBodyHTML(snap);
     const steps = $('#updateSteps');
+    if (body) {
+      const existing = body.querySelector('.update-status-card');
+      if (snap.state === 'downloading' && existing && existing.dataset.tone === 'downloading') {
+        const total = snap.progressTotal || (snap.latest ? snap.latest.sizeBytes : 0) || 0;
+        const bytes = snap.progressBytes || 0;
+        const pct = total > 0 ? Math.max(0, Math.min(100, Math.round(bytes / total * 100))) : 0;
+        const bar = existing.querySelector('.progress-bar');
+        const track = existing.querySelector('.progress');
+        const info = existing.querySelectorAll('.progress-info span');
+        if (bar) bar.style.width = pct + '%';
+        if (track) track.setAttribute('aria-valuenow', String(pct));
+        if (info.length >= 2) {
+          info[0].textContent = `${formatBytes(bytes)} / ${formatBytes(total)}`;
+          info[1].textContent = pct + '%';
+        }
+        if (steps) steps.innerHTML = updateStepsHTML(snap);
+        return;
+      }
+      body.innerHTML = updateBodyHTML(snap);
+    }
     if (steps) steps.innerHTML = updateStepsHTML(snap);
   }
 
@@ -1719,7 +1738,7 @@
     const stateText = call.connected ? `通话中 · ${formatDuration(call.elapsed)}` : '正在呼叫…';
     return `<div class="call-screen" role="dialog" aria-modal="true" aria-label="正在呼叫 ${esc(target.name)}">
       <div class="call-top"><span class="chip" style="background:rgba(255,255,255,.1);color:#f2f8f1">ChatDesk 语音通话 · 原型模拟</span></div>
-      ${avatarHTML(target, '', 'call-avatar')}
+      ${avatarHTML(target, '', `call-avatar ${call.connected ? '' : 'is-ringing'}`)}
       <div class="call-name">${esc(target.name)}</div>
       <div class="call-state" id="callStateText">${esc(stateText)}</div>
       <div class="call-controls">
@@ -2107,11 +2126,12 @@
     nativeBridge.checkForUpdate(true);
   }
 
-  function setTheme(value) {
+  function setTheme(value, origin = null) {
     if (!['light', 'dark', 'system'].includes(value)) return;
     state.settings.theme = value;
     saveState();
     applyTheme();
+    playThemeSweep(origin);
     closeOverlayIfOpen();
     renderView({ preserveScroll: true, animate: false });
     showToast(value === 'light' ? '已切换为浅色主题' : value === 'dark' ? '已切换为深色主题' : '主题将跟随系统');
@@ -2372,7 +2392,7 @@
       saveState();
       renderView({ preserveScroll: true, animate: false });
     },
-    'set-theme': (el) => setTheme(el.dataset.value),
+    'set-theme': (el, event) => setTheme(el.dataset.value, { x: event.clientX, y: event.clientY }),
     'save-greeting': () => {
       const field = $('#greetingText');
       if (!field) return;
@@ -2441,6 +2461,69 @@
       display.classList.toggle('has-input', !!runtime.dialerInput);
     }
     if (button) button.disabled = !runtime.dialerInput;
+  }
+
+  // ---------------------------------------------------------------------------------------------
+  // Global interaction effects (pointer ripple, theme sweep, reduced-motion guard)
+  // ---------------------------------------------------------------------------------------------
+
+  function motionAllowed() {
+    return !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  const FX_RIPPLE_HOST_SELECTOR = [
+    '.nav-pill', '.icon-btn', '.fab', '.btn', '.composer-icon', '.composer-round',
+    '.round-action .circle', '.quick-circle', '.quick-action', '.attach-circle', '.attach-item',
+    '.emoji-button', '.dialer-key', '.theme-option', '.photo-choice', '.recent-thumb',
+    '.menu-item', '.list-row', '.settings-row', '.contact-row', '.quick-reply-row',
+    '.chat-peer', '.my-status', '.status-card', '.update-banner', '.tools-update',
+    '.tools-account-link', '.text-btn', '.call-end', '.call-control .circle', '.swatch'
+  ].join(', ');
+
+  function spawnRipple(host, clientX, clientY) {
+    if (!host || !motionAllowed()) return;
+    if (host.disabled || host.getAttribute('aria-disabled') === 'true') return;
+    const rect = host.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    host.classList.add('fx-ripple-host');
+    const size = Math.ceil(Math.max(rect.width, rect.height) * 2.05);
+    const ripple = document.createElement('span');
+    ripple.className = 'fx-ripple';
+    ripple.setAttribute('aria-hidden', 'true');
+    ripple.style.width = size + 'px';
+    ripple.style.height = size + 'px';
+    ripple.style.left = Math.round(clientX - rect.left) + 'px';
+    ripple.style.top = Math.round(clientY - rect.top) + 'px';
+    host.appendChild(ripple);
+    const cleanup = () => ripple.remove();
+    ripple.addEventListener('animationend', cleanup, { once: true });
+    setTimeout(cleanup, 720);
+  }
+
+  function handleFxPointerDown(event) {
+    if (!motionAllowed()) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (event.isPrimary === false) return;
+    const target = event.target && typeof event.target.closest === 'function'
+      ? event.target.closest(FX_RIPPLE_HOST_SELECTOR) : null;
+    if (!target) return;
+    spawnRipple(target, event.clientX, event.clientY);
+  }
+
+  function playThemeSweep(origin) {
+    if (!motionAllowed()) return;
+    const app = $('#app');
+    if (!app) return;
+    const hasOrigin = origin && Number.isFinite(origin.x) && Number.isFinite(origin.y) && (origin.x || origin.y);
+    const x = hasOrigin ? origin.x : window.innerWidth / 2;
+    const y = hasOrigin ? origin.y : window.innerHeight / 2;
+    const sweep = document.createElement('span');
+    sweep.className = 'fx-theme-sweep';
+    sweep.setAttribute('aria-hidden', 'true');
+    sweep.style.setProperty('--fx-theme-x', Math.round(x) + 'px');
+    sweep.style.setProperty('--fx-theme-y', Math.round(y) + 'px');
+    app.appendChild(sweep);
+    setTimeout(() => sweep.remove(), 760);
   }
 
   // ---------------------------------------------------------------------------------------------
@@ -2513,6 +2596,7 @@
     document.addEventListener('click', handleDocumentClick);
     document.addEventListener('input', handleDocumentInput);
     document.addEventListener('submit', handleDocumentSubmit);
+    document.addEventListener('pointerdown', handleFxPointerDown, { passive: true });
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && runtime.overlay) { event.preventDefault(); closeOverlay(); }
     });
