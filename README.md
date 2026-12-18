@@ -4,7 +4,7 @@
 
 > 这不是 WhatsApp 官方客户端，不连接任何真实聊天、通话或商业服务。所有联系人、号码、消息、业务数据和近况内容都是虚构示例，只保存在这台设备上。
 
-内部正式版的产品与体验设计（Ctomall AI Desk，官方 Cloud API 路线）见 [正式版设计提案](docs/FORMAL_DESIGN.md)。本文档所述可安装 APK 仍是交互原型，不是接入真实客户数据的正式版。
+当前原生正式版按 v1.0.2 还原：Kotlin + Jetpack Compose 的 [ChatDesk 原生版 v2.0.0](https://github.com/ctomall/chatdesk)（独立包名，可与此原型并存）。早先的 Ctomall AI Desk 改版提案保留在 [FORMAL_DESIGN.md](docs/FORMAL_DESIGN.md) 作为后续参考，未用于当前交付。本文档所述可安装 APK 仍是交互原型，不接入真实客户数据。
 
 ![聊天列表](docs/screenshots/01-chats.png)
 

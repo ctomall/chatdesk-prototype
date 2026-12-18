@@ -1,5 +1,7 @@
 # Ctomall AI Desk 正式版设计提案 v1.0
 
+> **2026-12-18 更新：** 本文件是早先的 AI Desk 改版提案，未用于本次交付的正式版。用户已确认按 v1.0.2 的视觉与交互，用 Kotlin + Jetpack Compose 原生还原：显示名 ChatDesk，包名 `com.ctomall.chatdesk`，版本 v2.0.0，见 [ctomall/chatdesk](https://github.com/ctomall/chatdesk)。本提案仅保留为后续 AI 工作台方向的参考。
+>
 > 状态：待确认的产品与体验设计，不是已开发完成的正式版承诺。
 > 基础：当前 ChatDesk 原型 v1.0.2 为交互/视觉基线，正式版重新建立产品结构、品牌与技术实现。
 > 适用范围：公司内部客服、销售跟进与管理人员；主要终端 Android，管理端为桌面 Web。
