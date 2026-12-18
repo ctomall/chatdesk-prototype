@@ -1,0 +1,20 @@
+# Build output
+build/
+dist/
+*.class
+*.dex
+*.idsig
+
+# Local signing material — never commit
+signing/*
+!signing/README.md
+
+# Editor / OS noise
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+
+# Local release downloads for delivery
+deliverables/

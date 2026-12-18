@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#f7f7f2">
+  <meta name="color-scheme" content="light dark">
+  <title>ChatDesk 原型</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Local, dependency-free SVG icon sprite. Icons are simple original line drawings. -->
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.5 11.2a8.2 8.2 0 0 1-12.1 7.2L4 20l1.6-4A8.2 8.2 0 1 1 20.5 11.2Z"/><path d="M8.4 10.4h7.2M8.4 13.9h4.8"/></symbol>
+    <symbol id="i-call" viewBox="0 0 24 24"><path d="M5.1 4.4c-.8 0-1.4.6-1.4 1.4 0 7.9 6.6 14.5 14.5 14.5.8 0 1.4-.6 1.4-1.4v-2.1c0-.6-.4-1.1-.9-1.3l-3.1-.8c-.5-.1-1 .1-1.3.4l-1.5 1.5a12.4 12.4 0 0 1-4.9-4.9l1.5-1.5c.4-.3.5-.8.4-1.3l-.8-3.1c-.2-.5-.7-.9-1.3-.9H5.1Z"/></symbol>
+    <symbol id="i-status" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4" stroke-dasharray="39 14"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><path d="M12 20.4v.1M3.6 12h-.1M12 3.6v-.1M20.4 12h.1" stroke-width="2.6"/></symbol>
+    <symbol id="i-tools" viewBox="0 0 24 24"><path d="M4 10v9h16v-9M3 10l2-5h14l2 5M3.5 10a2.2 2.2 0 0 0 4.3 0 2.2 2.2 0 0 0 4.3 0 2.2 2.2 0 0 0 4.3 0 2.2 2.2 0 0 0 4.3 0M9 19v-5h6v5"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.2h3l1.5-2.1h7L17 8.2h3a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.2a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.8" r="3.2"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="18.5" r="1.5" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.4 4.4"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><path d="M4 7.5h16v12H4zM3 4h18v3.5H3zM12 10.2v5.6M9.4 13.2 12 15.8l2.6-2.6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.8 4.2 4.2L19 6.8"/></symbol>
+    <symbol id="i-doublecheck" viewBox="0 0 24 24"><path d="m2.8 12.7 3.8 3.8L15.5 7M10.3 15.1l1.4 1.4L21.2 7"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="9.5" r="1.6"/><path d="m5 17 4.5-4.4 3 3 2.2-2.1L19 17"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2.5"/><path d="m15 10 5-3v10l-5-3"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/></symbol>
+    <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="m8.3 12.6 5.3-5.3a3.2 3.2 0 0 1 4.5 4.5l-7 7a5 5 0 0 1-7.1-7.1l6.4-6.4"/></symbol>
+    <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7"/><path d="M8.2 14.2c1.8 2.2 5.8 2.2 7.6 0M9 9.4h.1M15 9.4h.1" stroke-width="2.4"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 11.5 20 4l-6.4 16-2.4-6.6L4 11.5Z"/><path d="m11.2 13.4 4-4.1"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3.5h8l4 4V20H6z"/><path d="M14 3.5V8h4M9 12h6M9 15.5h6"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="9.5" r="1.6"/><path d="m5 17 4.5-4.4 3 3 2.2-2.1L19 17"/></symbol>
+    <symbol id="i-catalog" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.3"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.3"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.3"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.3"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.5 2.5 5 13.4h6l-.7 8.1 8.7-11h-6.2l.7-8Z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19.5 10.2c0 5.1-7.5 11-7.5 11s-7.5-5.9-7.5-11a7.5 7.5 0 0 1 15 0Z"/><circle cx="12" cy="10.2" r="2.6"/></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.7"/><path d="M4.5 20c.6-4 3.4-6 7.5-6s6.9 2 7.5 6"/></symbol>
+    <symbol id="i-poll" viewBox="0 0 24 24"><path d="M5 19V9M12 19V4.5M19 19v-7"/><path d="M3.2 19h17.6" stroke-width="2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2v5.3l3.3 1.9"/></symbol>
+    <symbol id="i-keypad" viewBox="0 0 24 24"><circle cx="6.5" cy="6.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="6.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="6.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="17.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="6.5" cy="17.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="17.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="17.5" cy="17.5" r="1.3" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.4S4 15.5 4 9.6a4.4 4.4 0 0 1 8-2.4 4.4 4.4 0 0 1 8 2.4c0 5.9-8 10.8-8 10.8Z"/></symbol>
+    <symbol id="i-call-out" viewBox="0 0 24 24"><path d="M6 18 18 6M9 6h9v9"/></symbol>
+    <symbol id="i-call-in" viewBox="0 0 24 24"><path d="M18 6 6 18M15 18H6V9"/></symbol>
+    <symbol id="i-call-miss" viewBox="0 0 24 24"><path d="m5 6 6 6M11 6l-6 6M13 18l6-12M19 18l-6-12"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9.5a6 6 0 0 0-12 0c0 5-2 6-2 6h16s-2-1-2-6ZM10 19.5a2.2 2.2 0 0 0 4 0"/></symbol>
+    <symbol id="i-bell-off" viewBox="0 0 24 24"><path d="m3.5 3.5 17 17M18 9.5a6 6 0 0 0-9.2-5.1M6.4 7.1c-.2.8-.3 1.6-.3 2.4 0 5-2.1 6-2.1 6h12.8M10 19.5a2.2 2.2 0 0 0 4 0"/></symbol>
+    <symbol id="i-block" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7"/><path d="m5.8 5.8 12.4 12.4"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 5h12l-2.2 4L17 13H5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10.5" rx="2.2"/><path d="M8.2 10V7.5a3.8 3.8 0 0 1 7.6 0V10M12 14v2.8"/></symbol>
+    <symbol id="i-device" viewBox="0 0 24 24"><rect x="2.8" y="4.5" width="13.2" height="10" rx="1.8"/><path d="M7 19.5h5M9.4 14.5v5"/><rect x="17.5" y="9" width="3.7" height="10.5" rx="1.2"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4.2"/><path d="M12.2 12H21M17.5 12v3.5M20 12v2.4"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2.4"/><path d="M8 8.7h8M8 12.2h8M8 15.7h5"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.8" y="5" width="16.4" height="15" rx="2.2"/><path d="M3.8 9.5h16.4M8 3v4M16 3v4M8 13h2M14 13h2M8 17h2M14 17h2"/></symbol>
+    <symbol id="i-storage" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 3.4a8.6 8.6 0 0 1 8.6 8.6"/><circle cx="12" cy="12" r="2.1"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M9.8 14.2a4.2 4.2 0 0 0 5.9 0l2.6-2.6a4.2 4.2 0 0 0-5.9-5.9l-1.3 1.3M14.2 9.8a4.2 4.2 0 0 0-5.9 0l-2.6 2.6a4.2 4.2 0 0 0 5.9 5.9l1.3-1.3"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><path d="M12 10.7v5.8M12 7.3h.01" stroke-width="2.1"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.4" r="3.4"/><path d="M2.8 19.3c.5-3.5 2.9-5.2 6.2-5.2s5.7 1.7 6.2 5.2"/><path d="M15.3 5.6a3.3 3.3 0 0 1 0 6.1M17 14.2c2.4.4 3.8 1.9 4.2 4.4"/></symbol>
+    <symbol id="i-user-plus" viewBox="0 0 24 24"><circle cx="9.5" cy="8" r="3.7"/><path d="M3 20c.5-4 3.2-6 6.5-6 1.7 0 3.2.4 4.4 1.2M18.5 11v7M15 14.5h7"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8.3 8.3M10 5H5v14h14v-5"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3.8" y="3.8" width="6.2" height="6.2" rx="1"/><rect x="14" y="3.8" width="6.2" height="6.2" rx="1"/><rect x="3.8" y="14" width="6.2" height="6.2" rx="1"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM18 14h2.5M14 18v2.5h2"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M10 5H5v14h14v-5"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 8.3A7.2 7.2 0 0 1 19.3 11M5 13a7.2 7.2 0 0 0 13.2 2.8"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2 19.4 6v5.7c0 4.2-2.7 7.3-7.4 9.1-4.7-1.8-7.4-4.9-7.4-9.1V6L12 3.2Z"/><path d="m8.5 12 2.4 2.4 4.6-4.8"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 24 24"><path d="M12 3.4 21 19H3L12 3.4Z"/><path d="M12 9.2v4.6M12 16.6h.01" stroke-width="2.1"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v12M7.2 11l4.8 4.8 4.8-4.8M4 20h16"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.9 1.9-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-2.7v-.2a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1-1.9-1.9.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H6v-2.7h.2a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1 1.9-1.9.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.6v-.2h2.7v.2a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.9 1.9-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.6 1h.2v2.7h-.2a1.7 1.7 0 0 0-1.6 1Z"/></symbol>
+    <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M4 10v4l3 .6V20h3l.4-5 8.6 3V4L7.4 9.4 4 10Z"/><path d="M7.5 15.1v4.4M20 9.2h1.5M20 13.3h1.5"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="m4 20 4.5-1 10.7-10.7-3.5-3.5L5 15.5 4 20ZM14 6.3l3.7 3.7"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15.2A8.7 8.7 0 0 1 8.8 4 8.8 8.8 0 1 0 20 15.2Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.1"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11.5" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v10A1.5 1.5 0 0 0 5.5 17H8"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><path d="M3.5 12h17M12 3.2c2.5 2.5 3.7 5.5 3.7 8.8s-1.2 6.3-3.7 8.8c-2.5-2.5-3.7-5.5-3.7-8.8S9.5 5.7 12 3.2Z"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 2.8c.7 4.3 2.4 6.6 7.2 7.7-4.8 1.1-6.5 3.4-7.2 7.7-.7-4.3-2.4-6.6-7.2-7.7 4.8-1.1 6.5-3.4 7.2-7.7Z"/><path d="M19 16.2c.2 1.4.8 2.1 2.2 2.5-1.4.4-2 1.1-2.2 2.5-.2-1.4-.8-2.1-2.2-2.5 1.4-.4 2-1.1 2.2-2.5Z"/></symbol>
+    <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.7 7.7 0 0 1 0 11"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 6.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V6.5Z"/></symbol>
+  </svg>
+
+  <div id="app" class="app">
+    <main id="view" class="view"></main>
+    <nav id="tabbar" class="tabbar" aria-label="主导航" hidden></nav>
+    <div id="layers" class="layers"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+  <noscript>ChatDesk 原型需要启用 JavaScript。</noscript>
+  <script src="app.js"></script>
+</body>
+</html>
